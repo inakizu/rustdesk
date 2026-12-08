@@ -1629,16 +1629,16 @@ jobs:
       - name: Configurar servidor propio
         shell: bash
         run: |
-            python3 -c '
-            import re
-            p = "libs/hbb_common/src/config.rs"
-            s = open(p).read()
-            s = re.sub(r"pub const RENDEZVOUS_SERVERS: &\[&str\] = &\[.*?\];", "pub const RENDEZVOUS_SERVERS: &[&str] = &[\"izarraitz.ddns.net\"];", s)
-            s = re.sub(r"pub const RS_PUB_KEY: &str = \".*?\";", "pub const RS_PUB_KEY: &str = \"q07WgD01zj58MT3ozFb6Xshc2Vosu6BnnWKCR2qWcYA=\";", s)
-            open(p, "w").write(s)
-            '
-            echo "--- VERIFICANDO CONFIG.RS ---"
-            grep -E "RENDEZVOUS_SERVERS|RS_PUB_KEY|API_SERVER" libs/hbb_common/src/config.rs
+          python3 - << 'EOF'
+          import re
+          p = "libs/hbb_common/src/config.rs"
+          s = open(p).read()
+          s = re.sub(r'pub const RENDEZVOUS_SERVERS: &\[&str\] = &\[.*?\];', 'pub const RENDEZVOUS_SERVERS: &[&str] = &["izarraitz.ddns.net"];', s)
+          s = re.sub(r'pub const RS_PUB_KEY: &str = ".*?";', 'pub const RS_PUB_KEY: &str = "q07WgD01zj58MT3ozFb6Xshc2Vosu6BnnWKCR2qWcYA=";', s)
+          open(p, "w").write(s)
+          EOF
+          echo "--- VERIFICANDO CONFIG.RS ---"
+          grep -E "RENDEZVOUS_SERVERS|RS_PUB_KEY|API_SERVER" libs/hbb_common/src/config.rs
 
       - name: Import the codesign cert
         if: env.MACOS_P12_BASE64 != null
