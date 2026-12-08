@@ -171,10 +171,10 @@ jobs:
               target: windows-2022,
               platform: x64,
             }
-          - {
-              target: windows-11-arm,
-              platform: ARM64,
-            }
+          #- {
+          #    target: windows-11-arm,
+          #    platform: ARM64,
+          #  }
     with:
       upload-artifact: ${{ inputs.upload-artifact }}
       target: ${{ matrix.job.target }}
@@ -200,16 +200,16 @@ jobs:
               vcpkg-triplet: x64-windows-static,
               build-args: "--vram",
             }
-          - {
-              target: aarch64-pc-windows-msvc,
-              os: windows-11-arm,
-              arch: aarch64,
-              flutter-arch: arm64,
-              vcpkg-triplet: arm64-windows-static,
-              # vram is x86/x64-only (NVENC needs CUDA, Intel MediaSDK needs __rdtsc);
-              # no NV/Intel/AMD hardware exists on Windows-on-ARM, so vram stays disabled here.
-              build-args: "",
-            }
+          #- {
+          #    target: aarch64-pc-windows-msvc,
+          #    os: windows-11-arm,
+          #    arch: aarch64,
+          #    flutter-arch: arm64,
+          #    vcpkg-triplet: arm64-windows-static,
+          #    # vram is x86/x64-only (NVENC needs CUDA, Intel MediaSDK needs __rdtsc);
+          #    # no NV/Intel/AMD hardware exists on Windows-on-ARM, so vram stays disabled here.
+          #    build-args: "",
+          #  }
     steps:
       - name: Export GitHub Actions cache environment variables
         if: ${{ !inputs.upload-artifact }}
@@ -549,7 +549,8 @@ jobs:
         # Builds the MSI for the matrix arch. res/msi (WiX v4 + native CustomActions) carries
         # both x64 and ARM64 platform configs; WcaUtil/DUtil ship arm64 libs. msbuild platform
         # is x64 / ARM64; the produced Package.msi is globbed since its bin/<platform>/ dir varies.
-        if: env.UPLOAD_ARTIFACT == 'true'
+        # if: env.UPLOAD_ARTIFACT == 'true'
+        if: false
         run: |
           pushd ./res/msi
           python preprocess.py --arp -d ../../rustdesk
@@ -578,7 +579,8 @@ jobs:
         # Building the arm64 template on the native arm64 runner makes the ARM
         # package available: the build agents are x64 and cannot run
         # preprocess.py against an ARM exe.
-        if: env.UPLOAD_ARTIFACT == 'true'
+        # if: env.UPLOAD_ARTIFACT == 'true'
+        if: false
         run: |
           git checkout -- res/msi
           cp -r ./rustdesk ./rustdesk-msi-template
@@ -602,7 +604,8 @@ jobs:
           rm -r -fo ./rustdesk-msi-template
 
       - name: Upload unsigned msi template
-        if: env.UPLOAD_ARTIFACT == 'true'
+        # if: env.UPLOAD_ARTIFACT == 'true'
+        if: false
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: rustdesk-unsigned-msi-template-${{ matrix.job.arch }}
@@ -637,7 +640,6 @@ jobs:
           prerelease: true
           tag_name: ${{ env.TAG_NAME }}
           files: |
-            ./SignOutput/rustdesk-*.msi
             ./SignOutput/rustdesk-*.exe
 
   # The fallback for the flutter version, we use Sciter for 32bit Windows.
@@ -646,7 +648,7 @@ jobs:
     needs: [validate-update-metadata-keys]
     runs-on: ${{ matrix.job.os }}
     # Temporarily disable this action due to additional test is needed.
-    # if: false
+    if: false
     strategy:
       fail-fast: false
       matrix:
@@ -879,7 +881,8 @@ jobs:
 
 
   publish-signed-update-metadata:
-    needs: [build-for-windows-flutter, build-for-windows-sciter]
+    #needs: [build-for-windows-flutter, build-for-windows-sciter]
+    needs: [build-for-windows-flutter]
     runs-on: ubuntu-22.04
     if: ${{ inputs.upload-artifact && inputs.publish-update-metadata && github.repository == 'rustdesk/rustdesk' }}
     concurrency:
@@ -1016,7 +1019,7 @@ jobs:
   publish_unsigned:
     needs:
       - build-for-windows-flutter
-      - build-for-windows-sciter
+      # - build-for-windows-sciter
     runs-on: ubuntu-latest
     if: ${{ inputs.upload-artifact }}
     steps:
@@ -1105,14 +1108,14 @@ jobs:
               deb_arch: amd64,
               vcpkg-triplet: x64-linux,
             }
-          - {
-              arch: aarch64,
-              target: aarch64-unknown-linux-gnu,
-              distro: ubuntu18.04,
-              on: ubuntu-22.04-arm,
-              deb_arch: arm64,
-              vcpkg-triplet: arm64-linux,
-            }
+          #- {
+          #    arch: aarch64,
+          #    target: aarch64-unknown-linux-gnu,
+          #    distro: ubuntu18.04,
+          #    on: ubuntu-22.04-arm,
+          #    deb_arch: arm64,
+          #    vcpkg-triplet: arm64-linux,
+          #  }
     steps:
       - name: Export GitHub Actions cache environment variables
         if: ${{ !inputs.upload-artifact }}
@@ -1439,46 +1442,46 @@ jobs:
             # runner's still install it. Everything else here is built against this container's
             # glibc 2.27 (the x86_64 Flutter engine needs 2.18), so on x86_64 any 2.28+ requirement
             # can only have come from libdrmtap; the aarch64 flutter-elinux engine is not measured.
-            check_rpm_drm() {
-              if ! rpm -qlp "$1" | grep -qx /usr/lib/rustdesk/libdrmtap.so.0; then
-                echo "::error::$1 has no /usr/lib/rustdesk/libdrmtap.so.0"
-                exit 1
-              fi
-              if [[ "${{ matrix.job.arch }}" == "x86_64" ]] && rpm -qpR "$1" | grep -E 'GLIBC_2\.(2[89]|[3-9][0-9])'; then
-                echo "::error::$1 requires a newer glibc than its build container; libdrmtap's requirements leaked in"
-                exit 1
-              fi
-            }
+            # check_rpm_drm() {
+            #   if ! rpm -qlp "$1" | grep -qx /usr/lib/rustdesk/libdrmtap.so.0; then
+            #     echo "::error::$1 has no /usr/lib/rustdesk/libdrmtap.so.0"
+            #     exit 1
+            #   fi
+            #   if [[ "${{ matrix.job.arch }}" == "x86_64" ]] && rpm -qpR "$1" | grep -E 'GLIBC_2\.(2[89]|[3-9][0-9])'; then
+            #     echo "::error::$1 requires a newer glibc than its build container; libdrmtap's requirements leaked in"
+            #     exit 1
+            #   fi
+            # }
 
             # rpm package
-            echo -e "start packaging fedora package"
-            pushd /workspace
-            case ${{ matrix.job.arch }} in
-              aarch64)
-                sed -i "s/linux\/x64/linux\/arm64/g" ./res/rpm-flutter.spec
-                ;;
-            esac
-            HBB=`pwd` rpmbuild ./res/rpm-flutter.spec -bb
-            pushd ~/rpmbuild/RPMS/${{ matrix.job.arch }}
-            for name in rustdesk*??.rpm; do
-                check_rpm_drm "$name"
-                mv "$name" /workspace/"${name%%.rpm}.rpm"
-            done
+            # echo -e "start packaging fedora package"
+            # pushd /workspace
+            # case ${{ matrix.job.arch }} in
+            #   aarch64)
+            #     sed -i "s/linux\/x64/linux\/arm64/g" ./res/rpm-flutter.spec
+            #     ;;
+            # esac
+            # HBB=`pwd` rpmbuild ./res/rpm-flutter.spec -bb
+            # pushd ~/rpmbuild/RPMS/${{ matrix.job.arch }}
+            # for name in rustdesk*??.rpm; do
+            #     check_rpm_drm "$name"
+            #     mv "$name" /workspace/"${name%%.rpm}.rpm"
+            # done
 
             # rpm suse package
-            echo -e "start packaging suse package"
-            pushd /workspace
-            case ${{ matrix.job.arch }} in
-              aarch64)
-                sed -i "s/linux\/x64/linux\/arm64/g" ./res/rpm-flutter-suse.spec
-                ;;
-            esac
-            HBB=`pwd` rpmbuild ./res/rpm-flutter-suse.spec -bb
-            pushd ~/rpmbuild/RPMS/${{ matrix.job.arch }}
-            for name in rustdesk*??.rpm; do
-                check_rpm_drm "$name"
-                mv "$name" /workspace/"${name%%.rpm}-suse.rpm"
-            done
+            # echo -e "start packaging suse package"
+            # pushd /workspace
+            # case ${{ matrix.job.arch }} in
+            #   aarch64)
+            #     sed -i "s/linux\/x64/linux\/arm64/g" ./res/rpm-flutter-suse.spec
+            #     ;;
+            # esac
+            # HBB=`pwd` rpmbuild ./res/rpm-flutter-suse.spec -bb
+            # pushd ~/rpmbuild/RPMS/${{ matrix.job.arch }}
+            # for name in rustdesk*??.rpm; do
+            #     check_rpm_drm "$name"
+            #     mv "$name" /workspace/"${name%%.rpm}-suse.rpm"
+            # done
 
       # build.py can exit 0 on some inner failures, so check the artifact rather than the status:
       # the deb must carry libdrmtap and a binary that dlopens it.
@@ -1519,7 +1522,6 @@ jobs:
           tag_name: ${{ env.TAG_NAME }}
           files: |
             rustdesk-*.deb
-            rustdesk-*.rpm
 
       # x86_64 also uploads on a PR (upload-artifact false), where it is the only way to get at the
       # deb that was just built.
@@ -1587,7 +1589,8 @@ jobs:
   # the drm backend and libdrmtap, off until allow-drm-capture is on.
   # Built only when uploading (nightly, tags), as build-rustdesk-linux builds aarch64.
   build-rustdesk-linux-riscv64:
-    if: ${{ inputs.upload-artifact }}
+    #if: ${{ inputs.upload-artifact }}
+    if: false
     needs: [generate-bridge]
     name: build rustdesk linux riscv64
     runs-on: ubuntu-24.04
@@ -1884,7 +1887,8 @@ jobs:
           path: ${{ env.DEB }}
 
   build-rustdesk-linux-sciter:
-    if: ${{ inputs.upload-artifact }}
+    #if: ${{ inputs.upload-artifact }}
+    if: false
     needs: [validate-update-metadata-keys]
     runs-on: ${{ matrix.job.on }}
     name: build-rustdesk-linux-sciter ${{ matrix.job.target }}
@@ -1903,16 +1907,16 @@ jobs:
               vcpkg-triplet: x64-linux,
               extra_features: ",hwcodec,unix-file-copy-paste",
             }
-          - {
-              arch: armv7,
-              target: armv7-unknown-linux-gnueabihf,
-              on: ubuntu-22.04-arm,
-              distro: ubuntu18.04-rustdesk,
-              deb_arch: armhf,
-              sciter_arch: arm32,
-              vcpkg-triplet: arm-linux,
-              extra_features: ",unix-file-copy-paste",
-            }
+          #- {
+          #    arch: armv7,
+          #    target: armv7-unknown-linux-gnueabihf,
+          #    on: ubuntu-22.04-arm,
+          #    distro: ubuntu18.04-rustdesk,
+          #    deb_arch: armhf,
+          #    sciter_arch: arm32,
+          #    vcpkg-triplet: arm-linux,
+          #    extra_features: ",unix-file-copy-paste",
+          #  }
     steps:
       - name: Export GitHub Actions cache environment variables
         if: ${{ !inputs.upload-artifact }}
@@ -2164,7 +2168,8 @@ jobs:
     name: Build appimage ${{ matrix.job.target }}
     needs: [build-rustdesk-linux]
     runs-on: ubuntu-22.04
-    if: ${{ inputs.upload-artifact }}
+    #if: ${{ inputs.upload-artifact }}
+    if: false
     strategy:
       fail-fast: false
       matrix:
@@ -2228,9 +2233,10 @@ jobs:
     name: Build flatpak ${{ matrix.job.target }}${{ matrix.job.suffix }}
     needs:
       - build-rustdesk-linux
-      - build-rustdesk-linux-sciter
+      # - build-rustdesk-linux-sciter
     runs-on: ${{ matrix.job.on }}
-    if: ${{ inputs.upload-artifact }}
+    #if: ${{ inputs.upload-artifact }}
+    if: false
     strategy:
       fail-fast: false
       matrix:
