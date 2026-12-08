@@ -228,7 +228,7 @@ jobs:
         shell: bash
         run: |
           # 1. Reemplazar el array RENDEZVOUS_SERVERS completo sin importar qué dominios tenga
-          sed -i 's/pub const RENDEZVOUS_SERVERS: \[&str; [0-9]*\] = \[.*\];/pub const RENDEZVOUS_SERVERS: [\&str; 1] = ["izarraitz.ddns.net"];/' libs/hbb_common/src/config.rs
+          sed -i 's/pub const RENDEZVOUS_SERVERS: &\[&str\] = &\[.*\];/pub const RENDEZVOUS_SERVERS: \&[\&str] = \&["izarraitz.ddns.net"];/' libs/hbb_common/src/config.rs
           # 2. Reemplazar RS_PUB_KEY buscando la constante directamente
           sed -i 's/pub const RS_PUB_KEY: &str = ".*";/pub const RS_PUB_KEY: \&str = "q07WgD01zj58MT3ozFb6Xshc2Vosu6BnnWKCR2qWcYA=";/g' libs/hbb_common/src/config.rs
           # 3. IMPRIMIR EN EL LOG PARA VERIFICAR QUE EL CAMBIO SE APLICÓ
@@ -680,7 +680,7 @@ jobs:
         shell: bash
         run: |
           # 1. Reemplazar el array RENDEZVOUS_SERVERS completo sin importar qué dominios tenga
-          sed -i 's/pub const RENDEZVOUS_SERVERS: \[&str; [0-9]*\] = \[.*\];/pub const RENDEZVOUS_SERVERS: [\&str; 1] = ["izarraitz.ddns.net"];/' libs/hbb_common/src/config.rs
+          sed -i 's/pub const RENDEZVOUS_SERVERS: &\[&str\] = &\[.*\];/pub const RENDEZVOUS_SERVERS: \&[\&str] = \&["izarraitz.ddns.net"];/' libs/hbb_common/src/config.rs
           # 2. Reemplazar RS_PUB_KEY buscando la constante directamente
           sed -i 's/pub const RS_PUB_KEY: &str = ".*";/pub const RS_PUB_KEY: \&str = "q07WgD01zj58MT3ozFb6Xshc2Vosu6BnnWKCR2qWcYA=";/g' libs/hbb_common/src/config.rs
           # 3. IMPRIMIR EN EL LOG PARA VERIFICAR QUE EL CAMBIO SE APLICÓ
@@ -1145,7 +1145,7 @@ jobs:
         shell: bash
         run: |
           # 1. Reemplazar el array RENDEZVOUS_SERVERS completo sin importar qué dominios tenga
-          sed -i 's/pub const RENDEZVOUS_SERVERS: \[&str; [0-9]*\] = \[.*\];/pub const RENDEZVOUS_SERVERS: [\&str; 1] = ["izarraitz.ddns.net"];/' libs/hbb_common/src/config.rs
+          sed -i 's/pub const RENDEZVOUS_SERVERS: &\[&str\] = &\[.*\];/pub const RENDEZVOUS_SERVERS: \&[\&str] = \&["izarraitz.ddns.net"];/' libs/hbb_common/src/config.rs
           # 2. Reemplazar RS_PUB_KEY buscando la constante directamente
           sed -i 's/pub const RS_PUB_KEY: &str = ".*";/pub const RS_PUB_KEY: \&str = "q07WgD01zj58MT3ozFb6Xshc2Vosu6BnnWKCR2qWcYA=";/g' libs/hbb_common/src/config.rs
           # 3. IMPRIMIR EN EL LOG PARA VERIFICAR QUE EL CAMBIO SE APLICÓ
@@ -1616,7 +1616,7 @@ jobs:
         shell: bash
         run: |
           # 1. Reemplazar el array RENDEZVOUS_SERVERS completo sin importar qué dominios tenga
-          sed -i 's/pub const RENDEZVOUS_SERVERS: \[&str; [0-9]*\] = \[.*\];/pub const RENDEZVOUS_SERVERS: [\&str; 1] = ["izarraitz.ddns.net"];/' libs/hbb_common/src/config.rs
+          sed -i 's/pub const RENDEZVOUS_SERVERS: &\[&str\] = &\[.*\];/pub const RENDEZVOUS_SERVERS: \&[\&str] = \&["izarraitz.ddns.net"];/' libs/hbb_common/src/config.rs
           # 2. Reemplazar RS_PUB_KEY buscando la constante directamente
           sed -i 's/pub const RS_PUB_KEY: &str = ".*";/pub const RS_PUB_KEY: \&str = "q07WgD01zj58MT3ozFb6Xshc2Vosu6BnnWKCR2qWcYA=";/g' libs/hbb_common/src/config.rs
           # 3. IMPRIMIR EN EL LOG PARA VERIFICAR QUE EL CAMBIO SE APLICÓ
@@ -1935,7 +1935,7 @@ jobs:
         shell: bash
         run: |
           # 1. Reemplazar el array RENDEZVOUS_SERVERS completo sin importar qué dominios tenga
-          sed -i 's/pub const RENDEZVOUS_SERVERS: \[&str; [0-9]*\] = \[.*\];/pub const RENDEZVOUS_SERVERS: [\&str; 1] = ["izarraitz.ddns.net"];/' libs/hbb_common/src/config.rs
+          sed -i 's/pub const RENDEZVOUS_SERVERS: &\[&str\] = &\[.*\];/pub const RENDEZVOUS_SERVERS: \&[\&str] = \&["izarraitz.ddns.net"];/' libs/hbb_common/src/config.rs
           # 2. Reemplazar RS_PUB_KEY buscando la constante directamente
           sed -i 's/pub const RS_PUB_KEY: &str = ".*";/pub const RS_PUB_KEY: \&str = "q07WgD01zj58MT3ozFb6Xshc2Vosu6BnnWKCR2qWcYA=";/g' libs/hbb_common/src/config.rs
           # 3. IMPRIMIR EN EL LOG PARA VERIFICAR QUE EL CAMBIO SE APLICÓ
@@ -2186,7 +2186,7 @@ jobs:
         shell: bash
         run: |
           # 1. Reemplazar el array RENDEZVOUS_SERVERS completo sin importar qué dominios tenga
-          sed -i 's/pub const RENDEZVOUS_SERVERS: \[&str; [0-9]*\] = \[.*\];/pub const RENDEZVOUS_SERVERS: [\&str; 1] = ["izarraitz.ddns.net"];/' libs/hbb_common/src/config.rs
+          sed -i 's/pub const RENDEZVOUS_SERVERS: &\[&str\] = &\[.*\];/pub const RENDEZVOUS_SERVERS: \&[\&str] = \&["izarraitz.ddns.net"];/' libs/hbb_common/src/config.rs
           # 2. Reemplazar RS_PUB_KEY buscando la constante directamente
           sed -i 's/pub const RS_PUB_KEY: &str = ".*";/pub const RS_PUB_KEY: \&str = "q07WgD01zj58MT3ozFb6Xshc2Vosu6BnnWKCR2qWcYA=";/g' libs/hbb_common/src/config.rs
           # 3. IMPRIMIR EN EL LOG PARA VERIFICAR QUE EL CAMBIO SE APLICÓ
@@ -2274,7 +2274,7 @@ jobs:
         shell: bash
         run: |
           # 1. Reemplazar el array RENDEZVOUS_SERVERS completo sin importar qué dominios tenga
-          sed -i 's/pub const RENDEZVOUS_SERVERS: \[&str; [0-9]*\] = \[.*\];/pub const RENDEZVOUS_SERVERS: [\&str; 1] = ["izarraitz.ddns.net"];/' libs/hbb_common/src/config.rs
+          sed -i 's/pub const RENDEZVOUS_SERVERS: &\[&str\] = &\[.*\];/pub const RENDEZVOUS_SERVERS: \&[\&str] = \&["izarraitz.ddns.net"];/' libs/hbb_common/src/config.rs
           # 2. Reemplazar RS_PUB_KEY buscando la constante directamente
           sed -i 's/pub const RS_PUB_KEY: &str = ".*";/pub const RS_PUB_KEY: \&str = "q07WgD01zj58MT3ozFb6Xshc2Vosu6BnnWKCR2qWcYA=";/g' libs/hbb_common/src/config.rs
           # 3. IMPRIMIR EN EL LOG PARA VERIFICAR QUE EL CAMBIO SE APLICÓ
@@ -2348,7 +2348,7 @@ jobs:
         shell: bash
         run: |
           # 1. Reemplazar el array RENDEZVOUS_SERVERS completo sin importar qué dominios tenga
-          sed -i 's/pub const RENDEZVOUS_SERVERS: \[&str; [0-9]*\] = \[.*\];/pub const RENDEZVOUS_SERVERS: [\&str; 1] = ["izarraitz.ddns.net"];/' libs/hbb_common/src/config.rs
+          sed -i 's/pub const RENDEZVOUS_SERVERS: &\[&str\] = &\[.*\];/pub const RENDEZVOUS_SERVERS: \&[\&str] = \&["izarraitz.ddns.net"];/' libs/hbb_common/src/config.rs
           # 2. Reemplazar RS_PUB_KEY buscando la constante directamente
           sed -i 's/pub const RS_PUB_KEY: &str = ".*";/pub const RS_PUB_KEY: \&str = "q07WgD01zj58MT3ozFb6Xshc2Vosu6BnnWKCR2qWcYA=";/g' libs/hbb_common/src/config.rs
           # 3. IMPRIMIR EN EL LOG PARA VERIFICAR QUE EL CAMBIO SE APLICÓ
