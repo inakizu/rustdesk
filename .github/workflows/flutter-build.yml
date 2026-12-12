@@ -301,16 +301,54 @@ jobs:
       # https://github.com/flutter/flutter/issues/155685
       # x64 only: arm64 uses the stock native arm64 Windows engine, and the rustdesk/engine
       # windows-x64-release.zip is built for the 3.24-era x64 engine (matches FLUTTER_VERSION).
+      #- name: Replace engine with rustdesk custom flutter engine
+      #  if: ${{ matrix.job.arch == 'x86_64' }}
+      #  run: |
+      #    flutter doctor -v
+      #    flutter precache --windows
+      #    Invoke-WebRequest -Uri https://github.com/rustdesk/engine/releases/download/main/windows-x64-release.zip -OutFile windows-x64-release.zip
+      #    # The `main` release is re-uploaded in place: a new engine needs its hash here.
+      #    if ((Get-FileHash windows-x64-release.zip -Algorithm SHA256).Hash -ne 'ec8cabf36ee4ff24c8d98de25b00e70781eb03876265aee84d0fe554a110036e') { throw 'windows-x64-release.zip: SHA-256 mismatch' }
+      #    Expand-Archive -Path windows-x64-release.zip -DestinationPath windows-x64-release
+      #    mv -Force windows-x64-release/*  C:/hostedtoolcache/windows/flutter/stable-${{ env.FLUTTER_VERSION }}-x64/bin/cache/artifacts/engine/windows-x64-release/
       - name: Replace engine with rustdesk custom flutter engine
         if: ${{ matrix.job.arch == 'x86_64' }}
+        shell: pwsh
         run: |
           flutter doctor -v
           flutter precache --windows
-          Invoke-WebRequest -Uri https://github.com/rustdesk/engine/releases/download/main/windows-x64-release.zip -OutFile windows-x64-release.zip
-          # The `main` release is re-uploaded in place: a new engine needs its hash here.
-          if ((Get-FileHash windows-x64-release.zip -Algorithm SHA256).Hash -ne 'ec8cabf36ee4ff24c8d98de25b00e70781eb03876265aee84d0fe554a110036e') { throw 'windows-x64-release.zip: SHA-256 mismatch' }
-          Expand-Archive -Path windows-x64-release.zip -DestinationPath windows-x64-release
-          mv -Force windows-x64-release/*  C:/hostedtoolcache/windows/flutter/stable-${{ env.FLUTTER_VERSION }}-x64/bin/cache/artifacts/engine/windows-x64-release/
+
+          # Download RustDesk custom Flutter engine
+          $url = "https://github.com/rustdesk/engine/releases/download/main/windows-x64-release.zip"
+          Invoke-WebRequest -Uri $url -OutFile windows-x64-release.zip
+
+          # Verify SHA-256
+          $hash = (Get-FileHash windows-x64-release.zip -Algorithm SHA256).Hash
+          if ($hash -ne 'ec8cabf36ee4ff24c8d98de25b00e70781eb03876265aee84d0fe554a110036e') {
+            throw "windows-x64-release.zip: SHA-256 mismatch"
+          }
+
+          # Extract engine
+          $extractDir = "$PWD\windows-x64-release"
+          Expand-Archive -Path windows-x64-release.zip -DestinationPath $extractDir -Force
+
+          # Detect Flutter installation directory
+          $flutterRoot = Split-Path -Parent (Split-Path -Parent (Get-Command flutter).Source)
+
+          # Destination
+          $targetDir = "$flutterRoot\bin\cache\artifacts\engine\windows-x64-release"
+          
+          # Create destination if missing
+          New-Item -ItemType Directory -Force -Path $targetDir | Out-Null
+
+          # Move custom engine files
+          Get-ChildItem -Path $extractDir -Force | ForEach-Object {
+            Move-Item -Path $_.FullName -Destination $targetDir -Force
+          }
+
+          Write-Host "Custom RustDesk Flutter engine installed:"
+          Get-ChildItem $targetDir | Select-Object -ExpandProperty Name
+
 
       - name: Patch flutter
         # x64 stays on Flutter 3.24.5, which needs the dropdown filter patch.
